@@ -55,9 +55,14 @@ button:focus-visible,.row:focus-visible,input:focus-visible{outline:2px solid va
 /* ===== VIDEO SECTION ===== */
 #secs{display:flex;gap:6px;padding:8px 10px 0;background:var(--bg)}
 #secs .opt{height:36px}
+#vwrap>*{flex:none}
 #vwrap{display:none;flex:1;min-height:0;flex-direction:column;gap:8px;padding:10px;overflow-y:auto}
 #app[data-sec="video"] #vwrap{display:flex}
 #app[data-sec="video"] #stage,#app[data-sec="video"] #bar{display:none}
+#wwrap{display:none;flex:1;min-height:0;flex-direction:column;gap:8px;padding:10px;overflow-y:auto}
+#app[data-sec="page"] #wwrap{display:flex}
+#app[data-sec="page"] #stage,#app[data-sec="page"] #bar,#app[data-sec="page"] #vwrap,#app[data-sec="page"] #vbar{display:none}
+#app:not([data-sec="page"]) #wbar{display:none}
 #app:not([data-sec="video"]) #vbar{display:none}
 .vtop{display:flex;gap:8px;align-items:stretch}
 .vcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
@@ -88,13 +93,20 @@ button:focus-visible,.row:focus-visible,input:focus-visible{outline:2px solid va
 #vbar{position:relative}
 #vname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vtabs{position:absolute;right:10px;bottom:100%;margin-bottom:6px;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+
+#secMenu{position:absolute;top:100%;left:10px;margin-top:4px;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--panel,#fff);border:1px solid var(--line,#ddd);border-radius:14px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+#secs{position:relative}
 </style>
 </head>
 <body>
 <div id="app" data-sec="photo">
-  <div id="secs" role="tablist" aria-label="Section">
-    <button class="opt" id="secP" role="tab" aria-selected="true">Photo</button>
-    <button class="opt" id="secV" role="tab" aria-selected="false">Video</button>
+  <div id="secs">
+    <button class="opt" id="secMenuBtn" aria-haspopup="true" aria-expanded="false">Photo ▾</button>
+    <div id="secMenu" hidden>
+      <button class="opt" id="secV" role="tab" aria-selected="false">Video</button>
+      <button class="opt" id="secW" role="tab" aria-selected="false">Page code</button>
+      <button class="opt" id="secP" role="tab" aria-selected="true">Photo</button>
+    </div>
   </div>
   <div id="stage">
     <section id="main" aria-label="Inspector"></section>
@@ -115,18 +127,35 @@ button:focus-visible,.row:focus-visible,input:focus-visible{outline:2px solid va
       <div class="vcard" id="vplay"><h3>NOW PLAYING</h3><video id="vid" controls playsinline></video><div id="vmeta">Pick a video with the + button below.</div></div>
       <div class="vcard" id="vframe"><h3>CURRENT FRAME</h3><canvas id="vcv" role="img" aria-label="Current video frame"></canvas><div id="vfi" class="vtxt"></div></div>
     </div>
-    <div class="vcard"><h3>SOUND, SPLIT INTO PIECES</h3><canvas id="wave" role="img" aria-label="Audio waveform"></canvas><div id="aud" class="vtxt"></div></div>
+    <div class="vcard"><h3>SOUND, SPLIT INTO PIECES</h3><canvas id="wave" role="img" aria-label="Audio waveform"></canvas><div id="live" class="vtxt"></div><div id="aud" class="vtxt"></div></div>
+    <div class="vcard"><h3>FRAMES COMING OUT (tap one)</h3><div id="film" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"></div></div>
     <div class="vcard">
       <div id="vdet" style="margin-top:8px"></div>
     </div>
   </div>
+
+  <div id="wwrap" aria-label="Page code inspector">
+    <div class="vcard">
+      <h3>OPEN A PAGE</h3>
+      <div class="vtabs" style="align-items:center">
+        <input id="wurl" type="url" placeholder="https://example.com/page" inputmode="url" style="flex:1;min-width:150px;height:38px;font-size:14px;padding:0 8px">
+        <button class="sm" id="wgo">Fetch code</button><button class="sm" id="wop">Open in Chrome</button>
+      </div>
+      <div id="wstat" class="note" style="margin-top:6px">Paste a web address above and tap Fetch code. This reads the page the same way your browser downloads it, then shows its raw HTML.</div>
+    </div>
+    <div class="vcard" id="wresult" hidden>
+      <h3 id="wtitle">PAGE CODE</h3>
+      <div id="winfo" class="vtxt"></div>
+      <div class="vlist" id="wl" style="height:48vh;margin-top:6px"></div>
+    </div>
+  </div>
+  <div id="wbar"><span style="font-size:12px;color:var(--mute)">Shows the page's own HTML, the same text "View page source" shows in a browser.</span></div>
   <div id="vbar"><button class="plus" id="vplus" aria-label="Choose video">+</button><input type="file" id="vfile" accept="video/*" hidden><span id="vname" style="font-size:12px;color:var(--mute)">No video yet</span><button class="opt" id="vmenuBtn" aria-haspopup="true" aria-expanded="false" style="margin-left:auto">Options ▾</button><div id="vtabs" hidden role="tablist" aria-label="Video details">
-        <button class="opt" role="tab" aria-selected="true" data-v="plan">1 Plan cut</button>
-        <button class="opt" role="tab" aria-selected="false" data-v="frames">2 Frame pixels</button>
-        <button class="opt" role="tab" aria-selected="false" data-v="glow">3 Glow</button>
-        <button class="opt" role="tab" aria-selected="false" data-v="audio">4 Audio code</button>
-        <button class="opt" role="tab" aria-selected="false" data-v="volt">5 Speaker volts</button>
-        <button class="opt" role="tab" aria-selected="false" data-v="rebuild">6 Rebuild</button>
+        <button class="opt" role="tab" aria-selected="true" data-v="plan">1 Frames &amp; pixels</button>
+        <button class="opt" role="tab" aria-selected="false" data-v="glow">2 Glow</button>
+        <button class="opt" role="tab" aria-selected="false" data-v="audio">3 Audio code</button>
+        <button class="opt" role="tab" aria-selected="false" data-v="volt">4 Speaker volts</button>
+        <button class="opt" role="tab" aria-selected="false" data-v="rebuild">5 Rebuild</button>
       </div></div>
   <div id="bar" class="photoBar">
     <button class="plus" id="plus" aria-label="Choose photo from gallery">+</button>
@@ -276,7 +305,7 @@ function dataText(){
 }
 function rebuildMode(){
   stop();
-  main.innerHTML='<div class="hd"><h2>Rebuild from code</h2><p class="sub">Each line below paints one pixel, from the top row down.</p><div class="ctl"><label for="spd">Speed</label><input id="spd" type="range" min="1" max="10" value="5"><button class="sm" id="rep">Replay</button><button class="sm" id="prv">Prove it</button><button class="sm" id="cc">Copy code</button><button class="sm" id="cpy">Save full code</button></div><div id="detail" aria-live="polite"></div></div><div class="duo"><figure><figcaption>Original</figcaption><canvas id="ro" role="img" aria-label="Original photo"></canvas></figure><figure><figcaption>Rebuilt</figcaption><canvas id="rb2" role="img" aria-label="Photo being rebuilt from code"></canvas></figure><div id="live"></div></div><div class="vl" id="vl"></div>';
+  main.innerHTML='<div class="hd"><h2>Rebuild from code</h2><p class="sub">Each line below paints one pixel, from the top row down.</p><div class="ctl"><label for="spd">Speed</label><input id="spd" type="range" min="1" max="10" value="5"><button class="sm" id="rep">Replay</button><button class="sm" id="prv">Prove it</button><button class="sm" id="cc">Copy code</button><button class="sm" id="cc">Copy code</button><button class="sm" id="cc">Copy code</button><button class="sm" id="cpy">Save full code</button></div><div id="detail" aria-live="polite"></div></div><div class="duo"><figure><figcaption>Original</figcaption><canvas id="ro" role="img" aria-label="Original photo"></canvas></figure><figure><figcaption>Rebuilt</figcaption><canvas id="rb2" role="img" aria-label="Photo being rebuilt from code"></canvas></figure><div id="live"></div></div><div class="vl" id="vl"></div>';
   const w=img.w,h=img.h,total=w*h,cv=$('#rb2'),ro=$('#ro');
   cv.width=w;cv.height=h;ro.width=w;ro.height=h;
   ro.getContext('2d').putImageData(new ImageData(img.d,w,h),0,0);
@@ -309,6 +338,8 @@ function rebuildMode(){
     raf=requestAnimationFrame(step);
   };
   $('#rep').onclick=start;
+  $('#cc').onclick=copyCode;
+  $('#cc').onclick=copyCode;
   $('#cc').onclick=copyCode;
   $('#cpy').onclick=()=>{
     detail('Preparing full code…');
@@ -410,9 +441,11 @@ function showFull(r){
   o.querySelector('#fx').onclick=()=>o.remove();
   o.querySelector('#fz').onclick=e=>{actual=!actual;e.target.textContent=actual?'Fit to screen':'Actual pixels';fit()};
 }
-function pasteMode(){
+
+/* compact exact code: lossless PNG as text, made without freezing the screen */
+/* compact exact code: lossless PNG as text, made without freezing the screen */function pasteMode(){
   stop();
-  main.innerHTML='<div class="hd"><h2>Paste &amp; build</h2><p class="sub">Paste the full code, or open the saved code file. The exact photo is built pixel for pixel.</p><div class="ctl"><button class="sm" id="pcl">Paste from clipboard &amp; build</button><button class="sm" id="bld">Build photo</button><button class="sm" id="opf">Open code file</button><input type="file" id="cf" accept=".txt,text/plain" hidden></div><div id="detail" aria-live="polite"></div></div><div style="padding:8px 10px;flex:1;min-height:0;overflow:auto"><textarea id="pt" rows="6" placeholder="Paste code here (EXPOPNG: or EXPOv1)" style="width:100%;box-sizing:border-box;font:11px ui-monospace,monospace"></textarea><canvas id="pc" style="margin-top:8px"></canvas></div>';
+  main.innerHTML='<div class="hd"><h2>Paste &amp; build</h2><p class="sub">Paste the full code, or open the saved code file. The exact photo is built pixel for pixel.</p><div class="ctl"><button class="sm" id="pcl">Paste from clipboard &amp; build</button><button class="sm" id="pcl">Paste from clipboard &amp; build</button><button class="sm" id="pcl">Paste from clipboard &amp; build</button><button class="sm" id="bld">Build photo</button><button class="sm" id="opf">Open code file</button><input type="file" id="cf" accept=".txt,text/plain" hidden></div><div id="detail" aria-live="polite"></div></div><div style="padding:8px 10px;flex:1;min-height:0;overflow:auto"><textarea id="pt" rows="6" placeholder="Paste code here (EXPOPNG: or EXPOv1)" style="width:100%;box-sizing:border-box;font:11px ui-monospace,monospace"></textarea><canvas id="pc" style="margin-top:8px"></canvas></div>';
   const build=async txt=>{
     try{
       detail('Building…');
@@ -429,6 +462,12 @@ function pasteMode(){
     }catch(e){detail('Could not build: '+esc(e.message))}
   };
   $('#bld').onclick=()=>build($('#pt').value);
+  $('#pcl').onclick=async()=>{
+    try{build(await navigator.clipboard.readText())}catch(e){detail('The phone blocked reading the clipboard. Long-press in the box, paste, then tap Build photo.')}
+  };
+  $('#pcl').onclick=async()=>{
+    try{build(await navigator.clipboard.readText())}catch(e){detail('The phone blocked reading the clipboard. Long-press in the box, paste, then tap Build photo.')}
+  };
   $('#pcl').onclick=async()=>{
     try{build(await navigator.clipboard.readText())}catch(e){detail('The phone blocked reading the clipboard. Long-press in the box, paste, then tap Build photo.')}
   };
@@ -525,7 +564,7 @@ const waitFor=(el,ev,ms)=>new Promise((res,rej)=>{
 async function loadVideo(file){
   const vid=$('#vid');
   if(V.url)URL.revokeObjectURL(V.url);
-  V.file=file;V.url=URL.createObjectURL(file);V.frames=[];V.audio=null;V.count=0;V.dur=0;V.step=0;V.sel=0;
+  V.file=file;V.url=URL.createObjectURL(file);V.frames=[];V.audio=null;V.count=0;V.dur=0;V.step=0;V.sel=0;V.cur=null;lastF=-1;$('#film').innerHTML='';
   $('#vname').textContent=file.name;
   $('#vmeta').textContent='Opening video…';$('#vdet').innerHTML='';$('#aud').textContent='';$('#vfi').textContent='';
   $('#vwrap').scrollTop=0;
@@ -560,7 +599,7 @@ async function loadAudio(file){
   try{
     const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
     const buf=await ac.decodeAudioData(await file.arrayBuffer());
-    V.audio=buf;V.sr=buf.sampleRate;V.ch=buf.numberOfChannels;ac.close();
+    V.audio=buf;V.sr=buf.sampleRate;V.ch=buf.numberOfChannels;ac.close();setTimeout(drawWave,0);
     $('#aud').innerHTML='Sound: '+V.sr.toLocaleString()+' samples per second, '+V.ch+' channel'+(V.ch>1?'s':'')+', '+buf.length.toLocaleString()+' samples in total. Each sample is a number from -1 to +1: how far the speaker cone is pushed out or pulled in.';
     drawWave();
   }catch(e){
@@ -568,91 +607,83 @@ async function loadAudio(file){
     const w=$('#wave');w.getContext('2d').clearRect(0,0,w.width,w.height);
   }
 }
+/* live graph: the real samples around the moment being played */
 function drawWave(){
-  if(!V.audio)return;
-  const cv=$('#wave'),W=cv.width=(cv.clientWidth*2)||800,H=cv.height=180,g=cv.getContext('2d'),a=V.audio.getChannelData(0);
-  g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);g.fillStyle='#0B7A6A';
-  const per=Math.floor(a.length/W)||1;
-  for(let x=0;x<W;x++){let mn=1,mx=-1;for(let i=x*per,e=Math.min(a.length,i+per);i<e;i+=Math.max(1,per>>6)){const v=a[i];if(v<mn)mn=v;if(v>mx)mx=v}g.fillRect(x,H/2-mx*H/2,1,Math.max(1,(mx-mn)*H/2))}
-  // where the selected frame sits
-  const t=V.sel*V.step,x=Math.round(t/V.dur*W);g.fillStyle='rgba(200,60,40,.9)';g.fillRect(x,0,3,H);
+  const cv=$('#wave'),W=cv.width=(cv.clientWidth*2)||800,H=cv.height=180,g=cv.getContext('2d');
+  g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
+  if(!V.audio){g.fillStyle='#777';g.font='24px sans-serif';g.fillText('No sound data yet',12,H/2);return}
+  const a=V.audio.getChannelData(0),t=$('#vid').currentTime,span=Math.round(V.sr*0.05),s0=Math.floor(t*V.sr)-(span>>1),per=span/W;
+  let pk=0;g.strokeStyle='#ddd';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  g.strokeStyle='#0B7A6A';g.lineWidth=2;g.beginPath();
+  for(let x=0;x<W;x++){const v=a[s0+Math.floor(x*per)]||0;if(Math.abs(v)>pk)pk=Math.abs(v);const y=H/2-v*(H/2-4);x?g.lineTo(x,y):g.moveTo(x,y)}
+  g.stroke();g.fillStyle='#c83c28';g.fillRect(W/2,0,2,H);
+  $('#live').textContent='At '+vfmt(t)+' s: loudest '+(pk*100).toFixed(1)+'% of full, about ±'+spkV(pk).toFixed(3)+' V (estimate).';
 }
-$('#vid').addEventListener('timeupdate',()=>{
-  if(!V.count||V.tab!=='frames')return;
-  const i=Math.min(V.count-1,Math.floor($('#vid').currentTime/V.step));
-  if(i!==V.sel&&V.listApi){V.sel=i;V.listApi.scrollTo(i);showFrame(i);drawWave()}
-});
+const frameCanvas=document.createElement('canvas');
+const sizeNow=()=>{const k=V.small?Math.min(1,640/Math.max(V.w,V.h)):1;return{w:Math.max(1,Math.round(V.w*k)),h:Math.max(1,Math.round(V.h*k))}};
+const total=()=>Math.max(1,Math.floor(V.dur/V.step));
+/* take the picture the video is showing now */
+function grabNow(withData){
+  const vid=$('#vid');if(!V.dur||vid.readyState<2)return;
+  const z=sizeNow();V.cap=z;frameCanvas.width=z.w;frameCanvas.height=z.h;
+  const g=frameCanvas.getContext('2d',{willReadFrequently:true});g.drawImage(vid,0,0,z.w,z.h);
+  const cv=$('#vcv');cv.width=z.w;cv.height=z.h;cv.getContext('2d').drawImage(frameCanvas,0,0);
+  V.sel=Math.min(total()-1,Math.floor(vid.currentTime/V.step+0.001));V.count=total();
+  $('#vfi').innerHTML='Frame '+(V.sel+1).toLocaleString()+' of '+total().toLocaleString()+'<br>at '+vfmt(vid.currentTime)+' s<br>'+z.w+' × '+z.h+' = '+(z.w*z.h).toLocaleString()+' px';
+  if(withData){V.frames=[];V.cur=g.getImageData(0,0,z.w,z.h).data}
+}
+function addThumb(){
+  const strip=$('#film');if(strip.lastChild&&+strip.lastChild.dataset.f===V.sel)return;
+  const b=document.createElement('button'),c=document.createElement('canvas'),t=$('#vid').currentTime;
+  c.width=160;c.height=Math.max(1,Math.round(160*V.h/V.w));c.getContext('2d').drawImage(frameCanvas,0,0,c.width,c.height);
+  b.dataset.f=V.sel;b.style.cssText='padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:10px;color:var(--mute)';
+  c.style.cssText='width:100%;display:block';b.append(c,'F'+(V.sel+1));
+  b.onclick=()=>{const v=$('#vid');v.pause();v.currentTime=t};
+  strip.appendChild(b);while(strip.children.length>12)strip.firstChild.remove();
+}
+let liveRaf=0,lastF=-1;
+function liveTick(){
+  const vid=$('#vid');drawWave();
+  const f=Math.floor(vid.currentTime/V.step+0.001);
+  if(f!==lastF){lastF=f;grabNow(false);addThumb()}
+  if(!vid.paused&&!vid.ended)liveRaf=requestAnimationFrame(liveTick);
+}
+$('#vid').addEventListener('play',()=>{if(V.step){cancelAnimationFrame(liveRaf);lastF=-1;liveTick()}});
+const settled=()=>{const vid=$('#vid');if(!V.step||!vid.paused)return;grabNow(true);addThumb();drawWave();if(V.tab==='plan'||V.tab==='frames')pixelList();if(V.tab==='glow')glow()};
+$('#vid').addEventListener('seeked',settled);$('#vid').addEventListener('pause',settled);
+function goFrame(i){const v=$('#vid');v.pause();v.currentTime=Math.min(V.dur-0.001,Math.max(0,i)*V.step+0.001)}
 
-/* ---- plan: choose how finely to cut ---- */
+/* ---- one screen: choose the cut, then read every pixel of the frame ---- */
 function plan(){
   const d=$('#vdet');
-  d.innerHTML='<div class="note">Choose how finely to cut the video. A frame is one still picture. Type either frames per second, or the time each frame lasts.</div>'+
-  '<div class="vtabs" style="align-items:center"><label style="font-size:12px">Frames per second <input id="pfps" type="number" min="0.001" step="any" value="'+(V.step?+(1/V.step).toFixed(4):V.fps||30)+'" style="width:90px;height:34px;font-size:14px"></label>'+
-  '<span style="font-size:12px">or time per frame <input id="pt" type="number" min="0" step="any" style="width:90px;height:34px;font-size:14px"> <select id="pu" style="height:34px;font-size:14px"><option value="s">seconds</option><option value="ms" selected>milliseconds</option><option value="us">microseconds</option><option value="ns">nanoseconds</option><option value="ps">picoseconds</option></select></span></div>'+
-  '<div class="vtabs" style="margin:8px 0;align-items:center"><label style="font-size:12px">Frame size <select id="psz" style="height:34px;font-size:14px"><option value="full">Full ('+V.w+' × '+V.h+')</option><option value="small">Small (about 640 wide)</option></select></label></div>'+
-  '<div id="pmath"></div><div class="vtabs"><button class="sm" id="pgo">Cut into frames</button></div>';
-  const calc=()=>{
-    let fps=parseFloat($('#pfps').value);
-    const t=parseFloat($('#pt').value);
-    if(t>0&&document.activeElement===$('#pt')||(!(fps>0)&&t>0)){fps=1/(t*UNITS[$('#pu').value])}
-    if(!(fps>0)){$('#pmath').innerHTML='<div class="note">Type a number above.</div>';return null}
-    const step=1/fps,n=Math.floor(V.dur*fps),sm=$('#psz').value==='small',k=sm?Math.min(1,640/Math.max(V.w,V.h)):1;
-    const cw=Math.max(1,Math.round(V.w*k)),ch=Math.max(1,Math.round(V.h*k)),pf=cw*ch;
-    const real=fps<=V.fps*1.001,tooFine=fps>V.fps*1.001;
-    const mem=n*pf*4/1048576;
-    $('#pmath').innerHTML='<div class="volt"><span>Time per frame</span><b>'+(step).toPrecision(6)+' s = '+(step*1e3).toPrecision(6)+' ms = '+(step*1e6).toPrecision(6)+' µs = '+(step*1e9).toPrecision(6)+' ns = '+(step*1e12).toPrecision(6)+' ps</b>'+
-      '<span>Total frames</span><b>'+big(n)+'</b><span>Pixels in each frame</span><b>'+pf.toLocaleString()+' ('+cw+' × '+ch+')</b><span>Total pixels, all frames</span><b>'+big(n*pf)+'</b><span>Total colour numbers (R,G,B)</span><b>'+big(n*pf*3)+'</b><span>Memory to hold them</span><b>'+(mem>=1024?(mem/1024).toFixed(2)+' GB':mem.toFixed(1)+' MB')+'</b></div>'+
-      (tooFine?'<div class="note">This video only has about '+V.fps+' real pictures per second. Cutting finer than that gives repeats of the same picture, not new detail. That is the real limit: there is nothing at nanosecond or picosecond level inside a video file. Numbers above are what such a cut <i>would</i> make.</div>':'')+
-      (mem>900?'<div class="note">That is too much for a phone to hold. Pick a coarser cut or Small size to actually build the frames.</div>':'');
-    return{fps,step,n,cw,ch,mem};
-  };
-  ['pfps','pt','pu','psz'].forEach(id=>$('#'+id).oninput=$('#'+id).onchange=calc);
-  $('#pfps').oninput=()=>{$('#pt').value='';calc()};
-  $('#pt').oninput=()=>{$('#pfps').value='';calc()};
-  calc();
-  $('#pgo').onclick=()=>{const r=calc();if(!r)return;if(r.mem>900||r.n<1){return}cut(r)};
+  if(!V.step)V.step=1/(V.fps||30);
+  d.innerHTML='<div class="note">Play the video to watch frames and sound live. Pause, or tap a frame, to read its pixels.</div>'+
+  '<div class="vtabs" style="align-items:center"><label style="font-size:12px">Frames per second <input id="pfps" type="number" min="0.001" step="any" value="'+(+(1/V.step).toFixed(4))+'" style="width:80px;height:34px"></label>'+
+  '<span style="font-size:12px">or time per frame <input id="pt" type="number" min="0" step="any" style="width:80px;height:34px"> <select id="pu" style="height:34px"><option value="s">s</option><option value="ms" selected>ms</option><option value="us">µs</option><option value="ns">ns</option><option value="ps">ps</option></select></span>'+
+  '<label style="font-size:12px">Size <select id="psz" style="height:34px"><option value="f">Full</option><option value="s">Small</option></select></label></div>'+
+  '<div id="pmath" style="margin:8px 0"></div>'+
+  '<div class="vtabs" style="align-items:center"><button class="sm" id="prv1">&#9664; Frame</button><label style="font-size:12px">No. <input id="gof" type="number" min="1" style="width:90px;height:34px"></label><button class="sm" id="nxt1">Frame &#9654;</button></div>'+
+  '<div id="vdt" class="vtxt" style="margin:6px 0"></div><div class="vlist" id="fl" style="height:42vh;flex:none"></div>';
+  $('#psz').value=V.small?'s':'f';
+  const info=()=>{const z=sizeNow(),n=total(),px=z.w*z.h;
+    $('#pmath').innerHTML='<div class="volt"><span>Time per frame</span><b>'+(V.step*1000).toPrecision(5)+' ms</b><span>Total frames</span><b>'+big(n)+'</b><span>Pixels in one frame</span><b>'+px.toLocaleString()+' ('+z.w+' × '+z.h+')</b><span>Pixels in all frames</span><b>'+big(n*px)+'</b></div>'+(1/V.step>V.fps*1.01&&V.fps?'<div class="note">The video has only about '+V.fps+' real pictures per second, so finer cuts repeat the same picture.</div>':'')};
+  const set=fps=>{if(!(fps>0))return;V.step=1/fps;$('#film').innerHTML='';lastF=-1;info();grabNow(true);pixelList()};
+  $('#pfps').onchange=()=>{$('#pt').value='';set(+$('#pfps').value)};
+  $('#pt').onchange=$('#pu').onchange=()=>{const t=+$('#pt').value;if(t>0){set(1/(t*UNITS[$('#pu').value]));$('#pfps').value=+(1/V.step).toPrecision(6)}};
+  $('#psz').onchange=()=>{V.small=$('#psz').value==='s';info();grabNow(true);pixelList()};
+  $('#prv1').onclick=()=>goFrame(V.sel-1);$('#nxt1').onclick=()=>goFrame(V.sel+1);
+  $('#gof').onchange=()=>goFrame(Math.min(total(),Math.max(1,+$('#gof').value))-1);
+  info();grabNow(true);pixelList();
 }
-async function cut(r){
-  const d=$('#vdet'),tmp=document.createElement('video');
-  tmp.muted=true;tmp.playsInline=true;tmp.preload='auto';
-  try{const ready=waitFor(tmp,'loadedmetadata',20000);tmp.src=V.url;tmp.load();await ready}
-  catch(e){d.insertAdjacentHTML('beforeend','<div class="note">Could not cut: '+esc(e.message)+'.</div>');return}
-  V.step=r.step;V.count=r.n;V.cap={w:r.cw,h:r.ch};V.frames=new Array(r.n);V.sel=0;
-  const c=document.createElement('canvas');c.width=r.cw;c.height=r.ch;const g=c.getContext('2d',{willReadFrequently:true});
-  const bar=document.createElement('div');bar.className='note';d.appendChild(bar);
-  for(let i=0;i<r.n;i++){
-    try{const sk=waitFor(tmp,'seeked',10000);tmp.currentTime=Math.min(V.dur-0.001,i*r.step+0.001);await sk}catch(e){bar.textContent='Stopped at frame '+(i+1)+': '+e.message+'.';V.count=0;return}
-    g.drawImage(tmp,0,0,r.cw,r.ch);
-    V.frames[i]=g.getImageData(0,0,r.cw,r.ch).data;
-    if(i%5===0||i===r.n-1)bar.textContent='Cutting… frame '+(i+1)+' of '+r.n+' ('+Math.round((i+1)/r.n*100)+'%)';
-  }
-  V.tab='frames';document.querySelectorAll('#vtabs .opt').forEach(o=>o.setAttribute('aria-selected',o.dataset.v==='frames'));
-  vTab('frames');
-}
-
-/* ---- frames: one long scrolling list, every pixel of every frame ---- */
-function showFrame(i){
-  const f=V.frames[i];if(!f)return;
-  const cv=$('#vcv');cv.width=V.cap.w;cv.height=V.cap.h;cv.getContext('2d').putImageData(new ImageData(f,V.cap.w,V.cap.h),0,0);
-  $('#vfi').innerHTML='Frame '+(i+1)+' of '+V.count+'<br>at '+vfmt(i*V.step)+' s<br>'+V.cap.w+' × '+V.cap.h+' = '+(V.cap.w*V.cap.h).toLocaleString()+' px';
-}
-function frames(){
-  const d=$('#vdet');
-  if(!V.count){d.innerHTML='<div class="note">Cut the video into frames first (Plan tab).</div>';return}
-  const ppf=V.cap.w*V.cap.h,total=V.count*ppf;
-  d.innerHTML='<div class="note">Every pixel of every frame, in order: frame by frame, row by row. Scroll up and down. Tap a row for its full detail. Total: <b>'+total.toLocaleString()+'</b> pixels in <b>'+V.count+'</b> frames.</div><div id="vgo" class="vtabs" style="align-items:center"><label style="font-size:12px">Go to frame <input id="gof" type="number" min="1" max="'+V.count+'" value="'+(V.sel+1)+'" style="width:80px;height:34px;font-size:14px"></label></div><div id="vdt" class="vtxt" style="margin:6px 0"></div><div class="vlist" id="fl" style="max-height:42vh"></div>';
-  const L=vlist($('#fl'),total,i=>{
-    const fr=(i/ppf)|0,pp=i-fr*ppf,x=pp%V.cap.w,y=(pp/V.cap.w)|0,o=(fr*0+pp)*4,f=V.frames[fr],r=f[o],g=f[o+1],b=f[o+2];
-    return '<div class="row" data-i="'+i+'" tabindex="0" role="button"><span class="c1">F'+(fr+1)+'</span><span class="c2">'+y+','+x+'</span><span class="n">'+r+'</span><span class="n">'+g+'</span><span class="n">'+b+'</span><i class="sw" style="background:rgb('+r+','+g+','+b+')"></i></div>';
-  },i=>{
-    const fr=(i/ppf)|0,pp=i-fr*ppf,x=pp%V.cap.w,y=(pp/V.cap.w)|0,f=V.frames[fr],o=pp*4,r=f[o],g=f[o+1],b=f[o+2];
-    V.sel=fr;showFrame(fr);drawWave();
-    $('#vdt').innerHTML='<b>Frame '+(fr+1)+', pixel #'+pp+'</b> at row '+y+', column '+x+'<br>R '+r+' = '+bin(r)+' &nbsp; G '+g+' = '+bin(g)+' &nbsp; B '+b+' = '+bin(b)+'<br>Hex #'+hex2(r)+hex2(g)+hex2(b)+' &nbsp; brightness '+lum(r,g,b)+'%';
-    $('#vid').currentTime=fr*V.step;
+function pixelList(){
+  const host=$('#fl');if(!host||!V.cur)return;
+  const f=V.cur,w=V.cap.w,n=w*V.cap.h,old=host.scrollTop;
+  $('#gof').value=V.sel+1;$('#vdt').innerHTML='<b>Frame '+(V.sel+1).toLocaleString()+'</b>: '+n.toLocaleString()+' pixels below. Columns: row,col then R G B. Tap a row.';
+  vlist(host,n,i=>{const o=i*4,r=f[o],g=f[o+1],b=f[o+2];return '<div class="row" data-i="'+i+'" tabindex="0" role="button"><span class="c1">'+i+'</span><span class="c2">'+((i/w)|0)+','+(i%w)+'</span><span class="n">'+r+'</span><span class="n">'+g+'</span><span class="n">'+b+'</span><i class="sw" style="background:rgb('+r+','+g+','+b+')"></i></div>'},i=>{
+    const o=i*4,r=f[o],g=f[o+1],b=f[o+2];
+    $('#vdt').innerHTML='<b>Frame '+(V.sel+1)+', pixel #'+i+'</b><br>R '+bin(r)+' &nbsp;G '+bin(g)+' &nbsp;B '+bin(b)+'<br>Hex #'+hex2(r)+hex2(g)+hex2(b)+', brightness '+lum(r,g,b)+'%';
   });
-  V.listApi={scrollTo:i=>L.scrollTo(i*ppf)};
-  $('#gof').onchange=()=>{const n=Math.max(1,Math.min(V.count,+$('#gof').value))-1;V.sel=n;L.scrollTo(n*ppf);showFrame(n);drawWave()};
-  showFrame(V.sel);
+  host.scrollTop=old;host.onscroll&&host.onscroll();
 }
 
 /* ---- audio: every sample in a scrolling list ---- */
@@ -666,6 +697,7 @@ function audioList(){
     const x=a[i],v=q(x),u=v&0xFFFF;
     $('#adt').innerHTML='<b>Sample #'+i+'</b> at '+(i/V.sr).toFixed(6)+' s<br>value '+x.toFixed(5)+' &nbsp; int '+v+' &nbsp; bits '+u.toString(2).padStart(16,'0')+'<br>Speaker: '+(spkV(x)>=0?'+':'')+spkV(x).toFixed(4)+' V, '+spkMA(x).toFixed(2)+' mA ('+(x>=0?'cone out':'cone in')+')';
   });
+  L.scrollTo(Math.floor($('#vid').currentTime*V.sr));
   $('#gos').onchange=()=>L.scrollTo(Math.floor(Math.max(0,+$('#gos').value)*V.sr));
 }
 function volts(){
@@ -681,8 +713,9 @@ function volts(){
   $('#ohm').onchange=up;$('#pkv').onchange=up;
 }
 function glow(){
-  const d=$('#vdet'),f=V.frames[V.sel];
-  if(!f){d.innerHTML='<div class="note">Cut the video into frames first (Plan tab).</div>';return}
+  if(V.step&&!V.cur)grabNow(true);
+  const d=$('#vdet'),f=V.cur;
+  if(!f){d.innerHTML='<div class="note">Pick a video first.</div>';return}
   const n=V.cap.w*V.cap.h;let sr=0,sg=0,sb=0,lm=0;
   for(let i=0;i<n;i++){const r=f[i*4],g=f[i*4+1],b=f[i*4+2];sr+=r;sg+=g;sb+=b;lm+=0.299*r+0.587*g+0.114*b}
   d.innerHTML='<div class="volt"><span>Pixels glowing in frame '+(V.sel+1)+'</span><b>'+n.toLocaleString()+'</b><span>Red lights, average</span><b>'+Math.round(sr/n/255*100)+'%</b><span>Green lights, average</span><b>'+Math.round(sg/n/255*100)+'%</b><span>Blue lights, average</span><b>'+Math.round(sb/n/255*100)+'%</b><span>Whole frame brightness</span><b>'+(lm/n/255*100).toFixed(1)+'%</b></div><div class="note">Each pixel is three tiny lights. 0 is off, 255 is full glow.</div>';
@@ -693,18 +726,72 @@ function vSaveCode(){
   if(!V.count){return null}
   const parts=['EXPOVIDEOv1 '+V.cap.w+' '+V.cap.h+' '+V.count+' '+V.step+'\n'];
   for(let i=0;i<V.count;i++){const f=V.frames[i],row=[];for(let p=0;p<V.cap.w*V.cap.h;p++){const o=p*4;row.push(hex2(f[o])+hex2(f[o+1])+hex2(f[o+2]))}parts.push('F '+row.join(' ')+'\n')}
-  if(V.audio){const a=V.audio.getChannelData(0),ch=[];parts.push('AUDIO '+V.sr+' '+a.length+'\n');
+  if(V.audio){const a=V.audio.getChannelData(0).subarray(Math.floor(V.savedFrom*V.sr),Math.floor((V.savedFrom+V.count*V.step)*V.sr));parts.push('AUDIO '+V.sr+' '+a.length+'\n');
     let line=[];for(let i=0;i<a.length;i++){const v=Math.max(-32768,Math.min(32767,Math.round(a[i]*32767)))&0xFFFF;line.push(hex2(v>>8)+hex2(v&255));if(line.length===4096){parts.push(line.join(' ')+'\n');line=[]}}
     if(line.length)parts.push(line.join(' ')+'\n');}
   return new Blob(parts,{type:'text/plain'});
 }
+
+/* whole video as text: the file's own bytes, so picture and sound stay exact */
+const COPYMAX=8e6;
+const codeLen=n=>8+Math.ceil(n/3)*4;
+async function videoCodeParts(file,say){
+  const STEP=3*262144,parts=['EXPOVID:'];
+  for(let at=0;at<file.size;at+=STEP){
+    const u=new Uint8Array(await file.slice(at,at+STEP).arrayBuffer());let bs='';
+    for(let i=0;i<u.length;i+=32768)bs+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+    parts.push(btoa(bs));say('Making the code… '+Math.min(100,Math.round((at+STEP)/file.size*100))+'%');
+    await new Promise(r=>setTimeout(r));
+  }
+  return parts;
+}
+async function videoFromCode(blob){
+  const STEP=1048576,out=[];
+  for(let at=8;at<blob.size;at+=STEP){
+    const bs=atob(await blob.slice(at,at+STEP).text()),u=new Uint8Array(bs.length);
+    for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);
+    out.push(u);await new Promise(r=>setTimeout(r));
+  }
+  return new Blob(out,{type:'video/mp4'});
+}
+async function showBuiltVideo(codeBlob,box){
+  box.textContent='Building the video…';
+  try{
+    const b=await videoFromCode(codeBlob);
+    box.innerHTML='<span class="good">Built the whole video, '+b.size.toLocaleString()+' bytes.</span>'+(V.file&&V.file.size===b.size?' Same size as the video you opened.':'')+'<video controls playsinline style="width:100%;margin-top:6px"></video>';
+    box.querySelector('video').src=URL.createObjectURL(b);
+  }catch(e){box.textContent='Could not build: the code is incomplete or damaged.'}
+}
+function wholeVideoUi(){
+  const d=$('#vdet');
+  d.insertAdjacentHTML('afterbegin','<div class="note"><b>Whole video</b> (every frame and the sound)'+(V.file?': code is '+codeLen(V.file.size).toLocaleString()+' characters.':'')+'</div><div class="vtabs"><button class="sm" id="wcp">Copy whole video code</button><button class="sm" id="wsv">Save whole video code</button><button class="sm" id="wps">Paste from clipboard &amp; build</button></div><div id="wmsg" style="margin:6px 0"></div>');
+  const box=$('#wmsg'),say=t=>box.textContent=t;
+  $('#wcp').onclick=async()=>{
+    if(codeLen(V.file.size)>COPYMAX){say('This video is too big for the phone clipboard. Tap Save whole video code instead.');return}
+    try{const t=(await videoCodeParts(V.file,say)).join('');await navigator.clipboard.writeText(t);say('Copied '+t.length.toLocaleString()+' characters.')}
+    catch(e){say('The phone blocked the copy. Tap once more, or use Save whole video code.')}
+  };
+  $('#wsv').onclick=async()=>{
+    try{const b=new Blob(await videoCodeParts(V.file,say),{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='expo-whole-video-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Saved expo-whole-video-code.txt. Open it with Open code file to build the video.')}
+    catch(e){say('Not enough memory for this video. Try a shorter one.')}
+  };
+  $('#wps').onclick=async()=>{
+    try{const t=(await navigator.clipboard.readText()).trim();if(!t.startsWith('EXPOVID:')){say('The clipboard has no video code.');return}showBuiltVideo(new Blob([t]),box)}
+    catch(e){say('The phone blocked reading the clipboard. Use Open code file.')}
+  };
+}
 function rebuildPane(){
   const d=$('#vdet');
-  d.innerHTML='<div class="note">Save the full code of the cut frames and sound to a file, or open such a file here to build the video and sound back from the code alone.</div><div class="vtabs"><button class="sm" id="vsv">Save video + sound code</button><button class="sm" id="vop">Open code file</button><input type="file" id="vcf" accept=".txt,text/plain" hidden></div><div id="vrb" style="margin-top:8px"></div>';
-  $('#vsv').onclick=()=>{const b=vSaveCode();if(!b){$('#vrb').innerHTML='<div class="note">Cut the video into frames first.</div>';return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='expo-video-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#vrb').innerHTML='<span class="good">Saved expo-video-code.txt</span> with '+V.count+' frames'+(V.audio?' and '+V.audio.length.toLocaleString()+' sound samples':'')+'.'};
+  d.innerHTML='<div class="note">Save the code of up to 30 frames (from the current one) with their sound, or open such a file here to build the video and sound back from the code alone.</div><div class="vtabs"><button class="sm" id="vsv">Save video + sound code</button><button class="sm" id="vop">Open code file</button><input type="file" id="vcf" accept=".txt,text/plain" hidden></div><div id="vrb" style="margin-top:8px"></div>';
+  wholeVideoUi();
+  $('#vsv').onclick=async()=>{
+    const vid=$('#vid');vid.pause();const n=Math.min(30,total()-V.sel),first=V.sel,got=[];
+    try{for(let i=0;i<n;i++){$('#vrb').textContent='Reading frame '+(i+1)+' of '+n+'…';const sk=waitFor(vid,'seeked',10000);goFrame(first+i);await sk;grabNow(true);got.push(V.cur)}}catch(e){$('#vrb').textContent='Stopped: '+e.message;return}
+    V.frames=got;V.count=got.length;V.savedFrom=first*V.step;const b=vSaveCode();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='expo-video-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#vrb').innerHTML='<span class="good">Saved expo-video-code.txt</span> with '+V.count+' frames'+' and their sound'+'.'};
   $('#vop').onclick=()=>$('#vcf').click();
   $('#vcf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
     const box=$('#vrb');box.textContent='Reading code…';
+    if(await f.slice(0,8).text()==='EXPOVID:'){showBuiltVideo(f,box);return}
     try{
       const lines=(await f.text()).split(/\r?\n/).filter(l=>l.trim()),m=/^EXPOVIDEOv1\s+(\d+)\s+(\d+)\s+(\d+)\s+(\S+)/.exec(lines[0]||'');
       if(!m)throw new Error('File must start with EXPOVIDEOv1');
@@ -738,6 +825,41 @@ const vmenu=$('#vtabs'),vmenuBtn=$('#vmenuBtn');
 vmenuBtn.onclick=e=>{e.stopPropagation();vmenu.hidden=!vmenu.hidden;vmenuBtn.setAttribute('aria-expanded',!vmenu.hidden)};
 document.addEventListener('click',()=>{vmenu.hidden=true;vmenuBtn.setAttribute('aria-expanded',false)});
 vmenu.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>$('#vdet').scrollIntoView({block:'start'}),0)));
+
+/* ===== PAGE CODE SECTION ===== */
+$('#secW').onclick=()=>setSecW();
+function setSecW(){app.dataset.sec='page';$('#secP').setAttribute('aria-selected',false);$('#secV').setAttribute('aria-selected',false);$('#secW').setAttribute('aria-selected',true);stop();$('#vid')&&$('#vid').pause()}
+$('#wgo').onclick=fetchPage;
+$('#wop').onclick=()=>{let u=$('#wurl').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;window.open(u,'_blank','noopener')};
+$('#wurl').addEventListener('keydown',e=>{if(e.key==='Enter')fetchPage()});
+async function fetchPage(){
+  let u=$('#wurl').value.trim();if(!u)return;
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  $('#wstat').textContent='Fetching…';$('#wresult').hidden=true;
+  const t0=performance.now();
+  try{
+    const r=await fetch(u,{mode:'cors',credentials:'omit'});
+    const text=await r.text(),ms=Math.round(performance.now()-t0);
+    $('#wstat').textContent='';
+    $('#wresult').hidden=false;
+    $('#wtitle').textContent='PAGE CODE — '+u;
+    $('#winfo').innerHTML='Status '+r.status+' '+esc(r.statusText)+' &nbsp;•&nbsp; '+text.length.toLocaleString()+' characters &nbsp;•&nbsp; fetched in '+ms+' ms &nbsp;•&nbsp; type: '+esc(r.headers.get('content-type')||'unknown');
+    const lines=text.split('\n');
+    vlist($('#wl'),lines.length,i=>'<div class="row" data-i="'+i+'" style="grid-template-columns:50px 1fr"><span class="c1">'+(i+1)+'</span><span class="vtxt" style="white-space:pre-wrap;word-break:break-word;padding:2px 0">'+esc(lines[i]||' ')+'</span></div>',null);
+  }catch(e){
+    $('#wstat').innerHTML='<b>Could not read this page from here.</b><br>Most websites do not allow another page to read their code this way (no "Access-Control-Allow-Origin" permission) — this is a browser security rule, not a bug in EXPO. To see any page\'s HTML, open it in Chrome, then use the browser\'s own "View page source" (or Inspect) option.<br><span style="color:var(--mute)">Technical detail: '+esc(e.message)+'</span>';
+  }
+}
+
+const secMenu=$('#secMenu'),secMenuBtn=$('#secMenuBtn');
+const openSecMenu=o=>{secMenu.hidden=!o;secMenuBtn.setAttribute('aria-expanded',o)};
+secMenuBtn.onclick=e=>{e.stopPropagation();openSecMenu(secMenu.hidden)};
+document.addEventListener('click',()=>openSecMenu(false));
+const LBL={photo:'Photo',video:'Video',page:'Page code'};
+secMenu.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+  const sec=b.id==='secP'?'photo':b.id==='secV'?'video':'page';
+  secMenuBtn.textContent=LBL[sec]+' ▾';openSecMenu(false);
+}));
 
 idle();
 const sc=document.createElement('canvas');sc.width=40;sc.height=30;
